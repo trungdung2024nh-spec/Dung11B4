@@ -1,0 +1,472 @@
+```html
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Báo Cáo Ngành Công Nghệ Thông Tin</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0f172a; /* Slate 900 */
+            color: white;
+            overflow: hidden;
+            margin: 0;
+            padding: 0;
+        }
+
+        #slider-container {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+        }
+
+        .slide {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.6s ease-in-out, visibility 0.6s;
+            background: radial-gradient(circle at top right, #1e1b4b, #0f172a);
+        }
+
+        .slide.active {
+            opacity: 1;
+            visibility: visible;
+            z-index: 10;
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 1rem;
+            padding: 1.5rem;
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        /* --- ANIMATIONS --- */
+        .anim-fade-up, .anim-zoom-in, .anim-slide-right, .anim-slide-left {
+            opacity: 0;
+        }
+
+        .anim-fade-up { transform: translateY(40px); }
+        .anim-zoom-in { transform: scale(0.8); }
+        .anim-slide-right { transform: translateX(-40px); }
+        .anim-slide-left { transform: translateX(40px); }
+
+        .slide.active .anim-fade-up { animation: fadeUp 0.8s forwards cubic-bezier(0.2, 0.8, 0.2, 1); }
+        .slide.active .anim-zoom-in { animation: zoomIn 0.8s forwards cubic-bezier(0.2, 0.8, 0.2, 1); }
+        .slide.active .anim-slide-right { animation: slideRight 0.8s forwards cubic-bezier(0.2, 0.8, 0.2, 1); }
+        .slide.active .anim-slide-left { animation: slideLeft 0.8s forwards cubic-bezier(0.2, 0.8, 0.2, 1); }
+
+        @keyframes fadeUp { to { opacity: 1; transform: translateY(0); } }
+        @keyframes zoomIn { to { opacity: 1; transform: scale(1); } }
+        @keyframes slideRight { to { opacity: 1; transform: translateX(0); } }
+        @keyframes slideLeft { to { opacity: 1; transform: translateX(0); } }
+
+        .delay-100 { animation-delay: 0.1s !important; }
+        .delay-200 { animation-delay: 0.2s !important; }
+        .delay-300 { animation-delay: 0.3s !important; }
+        .delay-400 { animation-delay: 0.4s !important; }
+        .delay-500 { animation-delay: 0.5s !important; }
+
+        /* Controls */
+        .nav-btn {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            color: white;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            cursor: pointer;
+            z-index: 20;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.2rem;
+            transition: all 0.3s ease;
+        }
+        .nav-btn:hover { background: rgba(255, 255, 255, 0.3); transform: translateY(-50%) scale(1.1); }
+        #prev-btn { left: 20px; }
+        #next-btn { right: 20px; }
+
+        .dots-container {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 10px;
+            z-index: 20;
+        }
+        .dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .dot.active { background: #38bdf8; transform: scale(1.3); }
+
+        .bg-shape {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            z-index: 0;
+            opacity: 0.5;
+        }
+        .shape-1 { top: -10%; left: -10%; width: 400px; height: 400px; background: #4f46e5; }
+        .shape-2 { bottom: -10%; right: -10%; width: 500px; height: 500px; background: #0ea5e9; }
+        
+        /* Image styling */
+        .slide-img {
+            object-fit: cover;
+            border-radius: 1rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="bg-shape shape-1"></div>
+    <div class="bg-shape shape-2"></div>
+
+    <div id="slider-container">
+        
+        <!-- Slide 1: Bìa & Thông tin cá nhân -->
+        <section class="slide active">
+            <div class="relative z-10 w-full max-w-5xl mx-auto flex flex-col md:flex-row items-center gap-10">
+                <div class="flex-1 text-left">
+                    <div class="inline-block p-4 rounded-full bg-blue-500/20 text-blue-400 mb-6 anim-zoom-in">
+                        <i class="fa-solid fa-laptop-code text-4xl"></i>
+                    </div>
+                    <h1 class="text-3xl md:text-5xl font-bold mb-4 text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-blue-500 anim-fade-up delay-100">
+                        BÁO CÁO TÌM HIỂU NGÀNH
+                    </h1>
+                    <h2 class="text-4xl md:text-6xl font-extrabold mb-8 anim-fade-up delay-200">
+                        CÔNG NGHỆ THÔNG TIN
+                    </h2>
+                    
+                    <!-- Khung thông tin cá nhân -->
+                    <div class="glass-card border-l-4 border-l-cyan-500 inline-block w-full anim-fade-up delay-300">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <p class="text-sm text-gray-400 uppercase tracking-wider mb-1">Họ và Tên</p>
+                                <p class="text-xl font-bold text-white">Trần Trung Dũng</p>
+                            </div>
+                            <div>
+                                <p class="text-sm text-gray-400 uppercase tracking-wider mb-1">Lớp</p>
+                                <p class="text-xl font-bold text-white">11B4</p>
+                            </div>
+                            <div class="md:col-span-2">
+                                <p class="text-sm text-gray-400 uppercase tracking-wider mb-1">Trường</p>
+                                <p class="text-lg font-bold text-white">THPT Tôn Đức Thắng Nam Ninh Hoà</p>
+                            </div>
+                            <div class="md:col-span-2">
+                                <p class="text-sm text-gray-400 uppercase tracking-wider mb-1">Ngành nghề định hướng</p>
+                                <p class="text-xl font-bold text-cyan-400"><i class="fa-solid fa-code"></i> Công Nghệ Thông Tin</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button onclick="nextSlide()" class="mt-8 px-8 py-3 bg-gradient-to-r from-blue-500 to-cyan-500 rounded-full font-semibold hover:shadow-lg hover:shadow-cyan-500/50 transition-all anim-fade-up delay-400">
+                        Bắt đầu khám phá <i class="fa-solid fa-arrow-right ml-2"></i>
+                    </button>
+                </div>
+                <div class="flex-1 hidden md:block anim-zoom-in delay-200">
+                    <img src="https://images.unsplash.com/photo-1550751827-4bd374c3f58b?auto=format&fit=crop&w=800&q=80" alt="[attachment_0](attachment)" class="slide-img w-full h-[500px]">
+                </div>
+            </div>
+        </section>
+
+        <!-- Slide 2: I. Khái quát -->
+        <section class="slide">
+            <div class="relative z-10 w-full max-w-6xl mx-auto px-4 flex flex-col md:flex-row items-center gap-10">
+                <div class="flex-1">
+                    <h2 class="text-3xl md:text-4xl font-bold mb-6 text-cyan-400 anim-slide-right">
+                        <span class="text-gray-500 mr-2">I.</span> KHÁI QUÁT VỀ NGÀNH
+                    </h2>
+                    <p class="text-lg mb-8 text-gray-300 anim-fade-up delay-100">
+                        Sử dụng máy tính và phần mềm để chuyển đổi, lưu trữ, xử lý và truyền tải thông tin. Đây là "xương sống" của thời đại số hóa.
+                    </p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div class="glass-card anim-fade-up delay-200 hover:-translate-y-1 transition-transform">
+                            <i class="fa-solid fa-file-code text-3xl text-blue-400 mb-2"></i>
+                            <h3 class="font-bold text-lg mb-1">Phát triển Phần mềm</h3>
+                            <p class="text-sm text-gray-400">Thiết kế, viết mã và bảo trì ứng dụng.</p>
+                        </div>
+                        <div class="glass-card anim-fade-up delay-300 hover:-translate-y-1 transition-transform">
+                            <i class="fa-solid fa-gamepad text-3xl text-purple-400 mb-2"></i>
+                            <h3 class="font-bold text-lg mb-1">Phát triển Game</h3>
+                            <p class="text-sm text-gray-400">Thiết kế kịch bản, đồ họa và lập trình.</p>
+                        </div>
+                        <div class="glass-card anim-fade-up delay-400 hover:-translate-y-1 transition-transform">
+                            <i class="fa-solid fa-network-wired text-3xl text-green-400 mb-2"></i>
+                            <h3 class="font-bold text-lg mb-1">Quản trị Mạng</h3>
+                            <p class="text-sm text-gray-400">Đảm bảo hệ thống ổn định và bảo mật.</p>
+                        </div>
+                        <div class="glass-card anim-fade-up delay-500 hover:-translate-y-1 transition-transform">
+                            <i class="fa-solid fa-chart-pie text-3xl text-orange-400 mb-2"></i>
+                            <h3 class="font-bold text-lg mb-1">Phân tích Dữ liệu</h3>
+                            <p class="text-sm text-gray-400">Xử lý dữ liệu hỗ trợ quyết định.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="flex-1 anim-slide-left delay-200">
+                    <img src="https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=800&q=80" alt="[attachment_1](attachment)" class="slide-img w-full h-[400px]">
+                </div>
+            </div>
+        </section>
+
+        <!-- Slide 3: Đặc trưng -->
+        <section class="slide">
+            <div class="relative z-10 w-full max-w-6xl mx-auto px-4 flex flex-col-reverse md:flex-row items-center gap-10">
+                <div class="flex-1 anim-slide-right delay-200">
+                    <img src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=800&q=80" alt="" class="slide-img w-full h-[400px]">
+                </div>
+                <div class="flex-1">
+                    <h2 class="text-3xl md:text-4xl font-bold mb-8 text-cyan-400 anim-slide-left">
+                        ĐẶC TRƯNG & YÊU CẦU
+                    </h2>
+                    <div class="space-y-4">
+                        <div class="glass-card flex items-start p-5 anim-fade-up delay-100">
+                            <div class="bg-red-500/20 p-3 rounded-lg mr-4 text-red-400"><i class="fa-solid fa-gauge-high text-xl"></i></div>
+                            <div>
+                                <h3 class="text-xl font-bold mb-1">Thay đổi nhanh</h3>
+                                <p class="text-sm text-gray-300">Công nghệ mới ra đời liên tục. Phải học hỏi không ngừng.</p>
+                            </div>
+                        </div>
+                        <div class="glass-card flex items-start p-5 anim-fade-up delay-200">
+                            <div class="bg-yellow-500/20 p-3 rounded-lg mr-4 text-yellow-400"><i class="fa-solid fa-lightbulb text-xl"></i></div>
+                            <div>
+                                <h3 class="text-xl font-bold mb-1">Logic & Sáng tạo</h3>
+                                <p class="text-sm text-gray-300">Nghệ thuật giải quyết vấn đề bằng tư duy toán học.</p>
+                            </div>
+                        </div>
+                        <div class="glass-card flex items-start p-5 anim-fade-up delay-300">
+                            <div class="bg-teal-500/20 p-3 rounded-lg mr-4 text-teal-400"><i class="fa-solid fa-house-laptop text-xl"></i></div>
+                            <div>
+                                <h3 class="text-xl font-bold mb-1">Môi trường linh hoạt</h3>
+                                <p class="text-sm text-gray-300">Làm tại văn phòng, Remote toàn cầu hoặc Freelancer.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Slide 4: II. Cơ sở đào tạo -->
+        <section class="slide">
+            <div class="relative z-10 w-full max-w-6xl mx-auto px-4">
+                <div class="flex justify-between items-end mb-8 anim-slide-right">
+                    <h2 class="text-3xl md:text-4xl font-bold text-cyan-400">
+                        <span class="text-gray-500 mr-2">II.</span> CƠ SỞ ĐÀO TẠO UY TÍN
+                    </h2>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="glass-card relative overflow-hidden anim-fade-up delay-100">
+                        <img src="https://images.unsplash.com/photo-1541339907198-e08756dedf3f?auto=format&fit=crop&w=400&q=80" alt="[attachment_2](attachment)" class="w-full h-32 object-cover rounded-md mb-4 opacity-70">
+                        <h3 class="text-xl font-bold mb-3 text-blue-400">ĐH Bách Khoa TP.HCM</h3>
+                        <ul class="space-y-2 text-sm text-gray-300">
+                            <li><i class="fa-solid fa-check text-green-400 mr-2"></i><strong>Tuyển sinh:</strong> THPT, ĐGNL</li>
+                            <li><i class="fa-solid fa-star text-yellow-400 mr-2"></i><strong>Điểm chuẩn:</strong> 26-28.5đ</li>
+                            <li><i class="fa-solid fa-coins text-yellow-400 mr-2"></i><strong>Học phí:</strong> 30 - 80 tr/năm</li>
+                        </ul>
+                    </div>
+
+                    <div class="glass-card relative overflow-hidden anim-fade-up delay-200">
+                        <img src="https://images.unsplash.com/photo-1517694712202-14dd9538aa97?auto=format&fit=crop&w=400&q=80" alt="" class="w-full h-32 object-cover rounded-md mb-4 opacity-70">
+                        <h3 class="text-xl font-bold mb-3 text-cyan-400">ĐH Công nghệ Thông tin</h3>
+                        <ul class="space-y-2 text-sm text-gray-300">
+                            <li><i class="fa-solid fa-check text-green-400 mr-2"></i><strong>Tuyển sinh:</strong> THPT, ĐGNL</li>
+                            <li><i class="fa-solid fa-star text-yellow-400 mr-2"></i><strong>Điểm chuẩn:</strong> 26.5-28đ</li>
+                            <li><i class="fa-solid fa-coins text-yellow-400 mr-2"></i><strong>Học phí:</strong> 35 - 60 tr/năm</li>
+                        </ul>
+                    </div>
+
+                    <div class="glass-card relative overflow-hidden anim-fade-up delay-300">
+                        <img src="https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=400&q=80" alt="[attachment_3](attachment)" class="w-full h-32 object-cover rounded-md mb-4 opacity-70">
+                        <h3 class="text-xl font-bold mb-3 text-orange-400">Đại học FPT</h3>
+                        <ul class="space-y-2 text-sm text-gray-300">
+                            <li><i class="fa-solid fa-check text-green-400 mr-2"></i><strong>Tuyển sinh:</strong> Học bạ, ĐGNL</li>
+                            <li><i class="fa-solid fa-star text-yellow-400 mr-2"></i><strong>Điểm chuẩn:</strong> Xếp hạng Top</li>
+                            <li><i class="fa-solid fa-coins text-yellow-400 mr-2"></i><strong>Học phí:</strong> 25 - 30 tr/kỳ</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="mt-6 glass-card bg-blue-900/30 anim-fade-up delay-400 flex items-center justify-between">
+                    <p class="text-gray-300 text-sm md:text-base"><strong class="text-white"><i class="fa-solid fa-triangle-exclamation text-yellow-400"></i> Lưu ý:</strong> Yêu cầu cao về Ngoại ngữ (Tiếng Anh), tinh thần tự học dự án cá nhân và nên tìm kiếm cơ hội thực tập sớm từ năm 2.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Slide 5: III. Thực trạng -->
+        <section class="slide">
+            <div class="relative z-10 w-full max-w-6xl mx-auto px-4 flex flex-col md:flex-row items-center gap-10">
+                <div class="flex-1">
+                    <h2 class="text-3xl md:text-4xl font-bold mb-8 text-cyan-400 anim-slide-right">
+                        <span class="text-gray-500 mr-2">III.</span> THỰC TRẠNG & THỊ TRƯỜNG
+                    </h2>
+                    <div class="space-y-6">
+                        <div class="anim-fade-up delay-100">
+                            <h3 class="text-2xl font-bold text-blue-300 mb-2"><i class="fa-solid fa-earth-americas mr-2"></i>Chuyển đổi số toàn cầu</h3>
+                            <p class="text-gray-300">Mọi lĩnh vực từ Y tế, Nông nghiệp đến Giáo dục đều đang số hóa, kéo theo nhu cầu nhân sự IT khổng lồ.</p>
+                        </div>
+                        <div class="anim-fade-up delay-200">
+                            <h3 class="text-2xl font-bold text-green-300 mb-2"><i class="fa-solid fa-arrow-trend-up mr-2"></i>Nhu cầu & Mức lương</h3>
+                            <p class="text-gray-300">Doanh nghiệp luôn "khát" kỹ sư giỏi. Mức lương khởi điểm của ngành CNTT thuộc top cao nhất thị trường.</p>
+                        </div>
+                        <div class="anim-fade-up delay-300">
+                            <h3 class="text-2xl font-bold text-red-300 mb-2"><i class="fa-solid fa-fire mr-2"></i>Sự cạnh tranh khốc liệt</h3>
+                            <p class="text-gray-300">Thị trường sẵn sàng đào thải nhanh chóng những người không chịu làm mới kiến thức và cập nhật công nghệ.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="flex-1 anim-zoom-in delay-200">
+                    <img src="https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=800&q=80" alt="[attachment_4](attachment)" class="slide-img w-full h-[450px]">
+                </div>
+            </div>
+        </section>
+
+        <!-- Slide 6: Đánh giá bản thân -->
+        <section class="slide">
+            <div class="relative z-10 w-full max-w-6xl mx-auto px-4">
+                <h2 class="text-3xl md:text-4xl font-bold mb-8 text-center text-cyan-400 anim-slide-up">
+                    PHẨM CHẤT & SỰ PHÙ HỢP
+                </h2>
+                <div class="flex flex-col md:flex-row gap-8">
+                    <!-- Cột Phẩm chất -->
+                    <div class="flex-1 glass-card anim-slide-right delay-100">
+                        <img src="https://images.unsplash.com/photo-1531482615713-2afd69097998?auto=format&fit=crop&w=800&q=80" alt="[attachment_5](attachment)" class="w-full h-40 object-cover rounded-lg mb-4">
+                        <h3 class="text-2xl font-bold mb-4 text-blue-400 border-b border-gray-600 pb-2">
+                            Phẩm chất cần có
+                        </h3>
+                        <ul class="space-y-3 text-gray-300">
+                            <li><i class="fa-solid fa-brain text-cyan-400 w-6"></i> Tư duy Logic & Thuật toán</li>
+                            <li><i class="fa-solid fa-stopwatch text-cyan-400 w-6"></i> Kiên trì (Sẵn sàng fix bug)</li>
+                            <li><i class="fa-solid fa-book-open text-cyan-400 w-6"></i> Khả năng Tự học cao</li>
+                            <li><i class="fa-solid fa-users text-cyan-400 w-6"></i> Kỹ năng làm việc nhóm</li>
+                        </ul>
+                    </div>
+
+                    <!-- Cột Đánh giá bản thân -->
+                    <div class="flex-1 glass-card bg-gradient-to-br from-blue-900/40 to-purple-900/40 anim-slide-left delay-200 relative overflow-hidden">
+                        <div class="absolute -right-10 -top-10 text-9xl text-white opacity-5"><i class="fa-solid fa-bullseye"></i></div>
+                        <h3 class="text-2xl font-bold mb-4 text-purple-400 border-b border-gray-600 pb-2">
+                            Đánh giá cá nhân: Trần Trung Dũng
+                        </h3>
+                        <div class="space-y-4 text-gray-300 mt-6 relative z-10">
+                            <p><strong><i class="fa-solid fa-heart text-red-400 mr-2"></i> Sở thích:</strong> Đam mê tin học, máy tính. Mong muốn tự tay lập trình ra các ứng dụng/game thực tế.</p>
+                            <p><strong><i class="fa-solid fa-bolt text-yellow-400 mr-2"></i> Khả năng:</strong> Có nền tảng tư duy Toán học & Tin học tốt. Sẵn sàng dành thời gian nghiên cứu code.</p>
+                            
+                            <div class="mt-8 p-4 bg-gradient-to-r from-cyan-500 to-blue-600 rounded-lg text-center font-bold text-white shadow-lg anim-zoom-in delay-400">
+                                <i class="fa-solid fa-check-double mr-2"></i> NGÀNH CNTT RẤT PHÙ HỢP VỚI BẢN THÂN!
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Slide 7: End -->
+        <section class="slide">
+            <div class="relative z-10 text-center anim-zoom-in">
+                <div class="relative inline-block mb-6">
+                    <img src="https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=400&q=80" alt="" class="w-40 h-40 object-cover rounded-full border-4 border-cyan-400 shadow-xl shadow-cyan-500/50">
+                    <div class="absolute -bottom-2 -right-2 bg-green-500 text-white rounded-full w-12 h-12 flex items-center justify-center border-4 border-[#0f172a]">
+                        <i class="fa-solid fa-check text-xl"></i>
+                    </div>
+                </div>
+                
+                <h2 class="text-4xl md:text-6xl font-bold mb-4 text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-blue-400">XIN CẢM ƠN!</h2>
+                <p class="text-xl text-gray-400 mb-8">Thầy/Cô và các bạn đã theo dõi bài báo cáo của <strong>Trần Trung Dũng (11B4)</strong>.</p>
+                <button onclick="goToSlide(0)" class="px-6 py-2 border border-white/30 rounded-full hover:bg-white/10 transition-colors">
+                    <i class="fa-solid fa-rotate-left mr-2"></i> Xem lại từ đầu
+                </button>
+            </div>
+        </section>
+
+        <!-- Navigation Buttons -->
+        <button id="prev-btn" class="nav-btn" onclick="prevSlide()"><i class="fa-solid fa-chevron-left"></i></button>
+        <button id="next-btn" class="nav-btn" onclick="nextSlide()"><i class="fa-solid fa-chevron-right"></i></button>
+
+        <!-- Dots -->
+        <div class="dots-container" id="dots-container"></div>
+    </div>
+
+    <script>
+        const slides = document.querySelectorAll('.slide');
+        const dotsContainer = document.getElementById('dots-container');
+        let currentSlide = 0;
+
+        // Init dots
+        slides.forEach((_, index) => {
+            const dot = document.createElement('div');
+            dot.classList.add('dot');
+            if (index === 0) dot.classList.add('active');
+            dot.addEventListener('click', () => goToSlide(index));
+            dotsContainer.appendChild(dot);
+        });
+        const dots = document.querySelectorAll('.dot');
+
+        function updateSlides() {
+            slides.forEach((slide, index) => {
+                if (index === currentSlide) {
+                    slide.classList.add('active');
+                } else {
+                    slide.classList.remove('active');
+                }
+            });
+            dots.forEach((dot, index) => {
+                dot.classList.toggle('active', index === currentSlide);
+            });
+        }
+
+        function nextSlide() {
+            currentSlide = (currentSlide < slides.length - 1) ? currentSlide + 1 : 0;
+            updateSlides();
+        }
+
+        function prevSlide() {
+            currentSlide = (currentSlide > 0) ? currentSlide - 1 : slides.length - 1;
+            updateSlides();
+        }
+
+        function goToSlide(index) {
+            currentSlide = index;
+            updateSlides();
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight') nextSlide();
+            if (e.key === 'ArrowLeft') prevSlide();
+        });
+    </script>
+</body>
+</html>
+
+
+```
